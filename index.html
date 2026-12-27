@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script>if(matchMedia("(pointer:coarse)").matches){Object.defineProperty(document,"pointerLockElement",{get:()=>document.querySelector("canvas")});Element.prototype.requestPointerLock=function(){}}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DEADLINE 2099</title>
@@ -108,7 +108,19 @@
   #hint{position:fixed; bottom:18px; left:0; right:0; text-align:center;
     font-size:10px; letter-spacing:.2em; color:#54677c; z-index:6;}
 </style>
-</head>
+<style id="hand">#pad,#how{display:none}
+@media(pointer:coarse){
+body{-webkit-user-select:none;user-select:none}
+#pad{display:flex;position:fixed;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));justify-content:space-between;align-items:flex-end;z-index:9;pointer-events:none}
+body.busy #pad{visibility:hidden}
+#pad button{pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;width:54px;height:54px;padding:0;border-radius:50%;border:1px solid #ff6a8a;background:#0e141ce6;color:#dff0f0;font:600 15px "IBM Plex Mono",monospace;letter-spacing:0!important;text-transform:none!important;margin:0;min-width:0;box-shadow:0 5px 0 #0008,0 10px 18px #0005}
+#pad button.on{transform:translateY(4px);box-shadow:0 1px 0 #0008;background:#ff6a8a;color:#0e141c}
+.cross{display:grid;grid-template:". u ." 52px "l . r" 52px ". dn ." 52px/52px 52px 52px}.cross .u{grid-area:u}.cross .l{grid-area:l}.cross .r{grid-area:r}.cross .dn{grid-area:dn}
+.cross.lr{display:flex;gap:12px}.cross.lr button{width:68px!important;height:68px!important;font-size:20px!important}
+.acts{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:flex-end;gap:10px;max-width:160px}#pad .acts .big{width:80px;height:80px;background:#ff6a8a;color:#0e141c;font-size:17px}
+#how{display:block;position:fixed;left:14px;bottom:200px;z-index:31;font:13px "IBM Plex Mono",monospace;background:#0e141c;color:#dff0f0;border:1px solid #ff6a8a;border-radius:20px;padding:7px 14px}
+#hud-vitals,#hud-heat{bottom:230px!important}
+}@media(pointer:coarse){#c,#game{touch-action:none}}</style></head>
 <body>
 <div id="app"></div>
 
@@ -194,5 +206,21 @@ Chicago never sleeps. It just changes shifts.</div>
 </div>
 
 <script type="module" src="game.js"></script>
-</body>
+<div id="pad"><div class="cross"><button class="u" data-key="w" data-code="KeyW">▲</button><button class="l" data-key="a" data-code="KeyA">◀</button><button class="dn" data-key="s" data-code="KeyS">▼</button><button class="r" data-key="d" data-code="KeyD">▶</button></div><div class="acts"><button class="" data-key="e" data-code="KeyE">use</button><button class="" data-key=" " data-code="Space">jump</button><button class="big" data-key="mouse" data-code="mouse">fire</button></div></div><script>(()=>{const P=document.getElementById('pad');
+for(const b of P.querySelectorAll('button')){const k=b.dataset.key,c=b.dataset.code;
+const f=d=>{if(k==='kb'){if(d){let i=document.getElementById('kbin');if(!i){i=document.createElement('input');i.id='kbin';i.autocomplete='off';i.autocapitalize='off';i.setAttribute('autocorrect','off');i.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;font-size:16px';document.body.appendChild(i);i.oninput=()=>{for(const ch of i.value)dispatchEvent(new KeyboardEvent('keydown',{key:ch,bubbles:true}));i.value=''}}i.focus()}return}if(k==='mouse'){dispatchEvent(new MouseEvent(d?'mousedown':'mouseup',{clientX:innerWidth/2,clientY:innerHeight/2}))}else dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{key:k,code:c,bubbles:true}))};
+b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.setPointerCapture(e.pointerId);b.classList.add('on');f(1)});
+for(const t of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,()=>{if(b.classList.contains('on')){b.classList.remove('on');f(0)}});
+b.addEventListener('click',()=>{if(k==='kb')document.getElementById('kbin')?.focus()});
+for(const t of['mousedown','mouseup','click','contextmenu'])b.addEventListener(t,e=>{e.preventDefault();e.stopPropagation()})}
+const shown=el=>{const s=getComputedStyle(el);return s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>.5&&!el.classList.contains('hidden')&&el.offsetHeight>0};
+const how=document.getElementById('how');if(how)how.onclick=()=>{how.textContent=document.body.classList.toggle('help')?'close':'how to play'};
+setInterval(()=>{const busy=['t','title','dead','over','clear','end','win','title-screen','titleveil','endveil','start'].some(i=>{const el=document.getElementById(i);return el&&shown(el)});document.body.classList.toggle('busy',busy)},200);
+addEventListener('DOMContentLoaded',()=>{const tt=document.getElementById('title');if(false&&tt)tt.addEventListener('click',()=>{for(const t of['keydown','keyup'])dispatchEvent(new KeyboardEvent(t,{key:'Enter',code:'Enter',bubbles:true}))});const cv=document.querySelector('canvas');
+if(cv&&'lock'){const LK='lock';let x=null,y=0;cv.style.touchAction='none';const m=(t,cx,cy,dx)=>cv.dispatchEvent(new MouseEvent(t,{bubbles:true,clientX:cx,clientY:cy,movementX:dx}));
+cv.addEventListener('touchstart',e=>{const t=e.changedTouches[0];x=t.clientX;y=t.clientY;LK!=='lock'&&m('mousedown',x,y,0)},{passive:true});
+cv.addEventListener('touchmove',e=>{const t=e.changedTouches[0];m('mousemove',t.clientX,t.clientY,t.clientX-x);x=t.clientX},{passive:true});
+for(const n of['touchend','touchcancel'])cv.addEventListener(n,()=>m('mouseup',x,y,0))}});
+const go=()=>{const c=window.__cam?window.__cam:typeof camera!=='undefined'?camera:typeof cam!=='undefined'&&cam&&cam.isCamera?cam:null;
+if(c&&c.isPerspectiveCamera){const base=c.fov;const fit=()=>{const a=innerWidth/innerHeight;c.fov=a<1?Math.min(88,2*Math.atan(Math.tan(base*Math.PI/360)*Math.max(1,1.0/a))*180/Math.PI):base;c.aspect=a;c.updateProjectionMatrix()};addEventListener('resize',fit);fit()}};if(window.__cam||!document.querySelector('script[type=module]'))go();else addEventListener('cam',go,{once:true})})();</script></body>
 </html>
